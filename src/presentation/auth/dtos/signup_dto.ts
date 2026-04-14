@@ -4,6 +4,8 @@ import {
   IsEnum,
   IsOptional,
   IsObject,
+  IsNotEmpty,
+  IsEmail,
 } from 'class-validator';
 import { Role } from 'src/domain/entities/user.entity';
 
@@ -12,8 +14,10 @@ export class SignUpDto {
   @Length(2, 50)
   name: string;
 
-  @IsString()
   @Length(3, 25)
+  @IsNotEmpty()
+  @IsString()
+  @IsEmail()
   username: string;
 
   @IsString()

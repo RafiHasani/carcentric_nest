@@ -1,17 +1,16 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { SignInDto } from './dtos/signin_dto';
 import { SignUpDto } from './dtos/signup_dto';
-import {
-  HttpException,
-  HttpStatus,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Delete, Injectable, UnauthorizedException } from '@nestjs/common';
 import { UserEntity } from 'src/domain/entities/user.entity';
 import { Repository } from 'typeorm';
 import { HashMaker } from 'src/core/utils/hash_maker';
 import { JwtService } from '@nestjs/jwt';
-import { DuplicateUsernameException } from 'src/core/common/exceptions/exceptions';
+import {
+  DuplicateUsernameException,
+  InvalidCredentialsException,
+} from 'src/core/common/exceptions/exceptions';
+import { UserModel } from 'src/domain/entities/models/user.model';
 
 @Injectable()
 export class AuthService {
@@ -23,7 +22,7 @@ export class AuthService {
 
   async SignUp(
     dto: SignUpDto,
-  ): Promise<{ user: UserEntity; access_token: string }> {
+  ): Promise<{ user: UserModel; access_token: string }> {
     console.log(dto);
 
     const { username, password } = dto;
@@ -35,17 +34,26 @@ export class AuthService {
 
     const hashedPassword = await HashMaker.hashPassword(dto.password);
 
-    const user = this.userRepo.create({ ...dto, password: hashedPassword });
+    const userEntity = this.userRepo.create({
+      ...dto,
+      password: hashedPassword,
+    });
 
-    await this.userRepo.save(user);
+    await this.userRepo.save(userEntity);
 
     const payload = {
-      sub: user.id,
-      username: user.username,
-      role: user.role,
+      sub: userEntity.id,
+      username: userEntity.username,
+      role: userEntity.role,
     };
 
-    const jwt = await this.jwtService.signAsync(payload, { expiresIn: '1d' });
+    const jwt = await this.jwtService.signAsync(payload, { expiresIn: '30d' });
+
+    const user = UserModel.fromEntity(userEntity);
+
+    if (!user) {
+      throw new Error('Something went wrong');
+    }
 
     return {
       user,
@@ -55,30 +63,39 @@ export class AuthService {
 
   async SignIn(
     dto: SignInDto,
-  ): Promise<{ user: UserEntity; access_token: string }> {
+  ): Promise<{ user: UserModel; access_token: string }> {
     console.log(dto);
 
     const { username, password } = dto;
 
-    const user = await this.userRepo.findOneBy({ username });
+    const userEntity = await this.userRepo.findOneBy({ username });
 
-    if (!user) {
+    if (!userEntity) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const isMatch = await HashMaker.comparePassword(password, user.password);
+    const isMatch = await HashMaker.comparePassword(
+      password,
+      userEntity.password,
+    );
 
     if (!isMatch) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
     const payload = {
-      sub: user.id,
-      username: user.username,
-      role: user.role,
+      sub: userEntity.id,
+      username: userEntity.username,
+      role: userEntity.role,
     };
 
     const jwt = await this.jwtService.signAsync(payload, { expiresIn: '1d' });
+
+    const user = UserModel.fromEntity(userEntity);
+
+    if (!user) {
+      throw new Error('Something went wrong');
+    }
 
     return {
       user,

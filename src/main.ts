@@ -5,6 +5,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { LoggingInterceptor } from './core/infrustructure/logger.interceptor';
 import { GlobalExceptionFilter } from './core/common/exceptions/exception_filter';
+import { TransformationInterceptor } from './core/common/response_intercepter_success';
 
 dotenv.config();
 
@@ -32,6 +33,7 @@ async function bootstrap() {
 
   app.useGlobalInterceptors(new LoggingInterceptor());
   app.useGlobalFilters(new GlobalExceptionFilter());
+  app.useGlobalInterceptors(new TransformationInterceptor());
 
   await app.listen(process.env.PORT ?? 3000);
 }
