@@ -1,4 +1,21 @@
-import { Controller } from '@nestjs/common';
+import { AuthService } from './auth.service';
+import { Body, Controller, Post } from '@nestjs/common';
+import { SignUpDto } from './dtos/signup_dto';
+import { SignInDto } from './dtos/signin_dto';
 
 @Controller('auth')
-export class AuthController {}
+export class AuthController {
+  constructor(private authService: AuthService) {}
+
+  @Post('signin')
+  async signin(@Body() dto: SignInDto) {
+    const { user, access_token } = await this.authService.SignIn(dto);
+    return { ...user, access_token };
+  }
+
+  @Post('signup')
+  async signup(@Body() dto: SignUpDto) {
+    const { user, access_token } = await this.authService.SignUp(dto);
+    return { ...user, access_token };
+  }
+}

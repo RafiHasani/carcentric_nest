@@ -3,9 +3,39 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './presentation/users/users.module';
 import { AuthModule } from './presentation/auth/auth.module';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import configuration from './core/config/db_configuration';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { UserEntity } from './domain/entities/user.entity';
+import { CarEntity } from './domain/entities/car.entity';
+import { BookingEntity } from './domain/entities/booking.entity';
+import jwt_configuration from './core/config/jwt_configuration';
 
 @Module({
-  imports: [UsersModule, AuthModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [configuration, jwt_configuration],
+    }),
+
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        type: 'postgres',
+        host: config.get('database.host'),
+        port: config.get('database.port'),
+        username: config.get('database.username'),
+        password: config.get('database.password'),
+        database: config.get('database.name'),
+        entities: [UserEntity, CarEntity, BookingEntity],
+        autoLoadEntities: true,
+        synchronize: true,
+        logging: ['error'],
+      }),
+    }),
+    UsersModule,
+    AuthModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
