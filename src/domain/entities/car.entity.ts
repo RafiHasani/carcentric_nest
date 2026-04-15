@@ -36,10 +36,9 @@ export class CarEntity {
   @Column({ default: true })
   isAvailable: boolean;
 
-  @Column({ type: 'simple-array', nullable: true })
-  images: string[]; // ["url1", "url2"]
+  @Column({ type: 'json', nullable: true })
+  images: string[];
 
-  // 🔗 Relations
   @ManyToOne(() => UserEntity, (user) => user.cars, { onDelete: 'CASCADE' })
   owner: UserEntity;
 

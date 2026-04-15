@@ -12,6 +12,8 @@ import { BookingEntity } from './domain/entities/booking.entity';
 import jwt_configuration from './core/config/jwt_configuration';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './presentation/auth/auth.guard';
+import { CarsModule } from './presentation/cars/cars.module';
+import { CarsController } from './presentation/cars/cars.controller';
 
 @Module({
   imports: [
@@ -37,8 +39,9 @@ import { AuthGuard } from './presentation/auth/auth.guard';
     }),
     UsersModule,
     AuthModule,
+    CarsModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, CarsController],
   providers: [
     {
       provide: APP_GUARD,
