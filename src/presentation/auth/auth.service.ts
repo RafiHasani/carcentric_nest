@@ -6,10 +6,7 @@ import { UserEntity } from 'src/domain/entities/user.entity';
 import { Repository } from 'typeorm';
 import { HashMaker } from 'src/core/utils/hash_maker';
 import { JwtService } from '@nestjs/jwt';
-import {
-  DuplicateUsernameException,
-  InvalidCredentialsException,
-} from 'src/core/common/exceptions/exceptions';
+import { DuplicateUsernameException } from 'src/core/common/exceptions/exceptions';
 import { UserModel } from 'src/domain/entities/models/user.model';
 
 @Injectable()
