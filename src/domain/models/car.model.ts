@@ -1,4 +1,4 @@
-import { CarEntity } from '../car.entity';
+import { CarEntity } from '../entities/car.entity';
 
 export class CarModel {
   id: string;

@@ -1,13 +1,13 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { SignInDto } from './dtos/signin_dto';
 import { SignUpDto } from './dtos/signup_dto';
-import { Delete, Injectable, UnauthorizedException } from '@nestjs/common';
 import { UserEntity } from 'src/domain/entities/user.entity';
 import { Repository } from 'typeorm';
 import { HashMaker } from 'src/core/utils/hash_maker';
 import { JwtService } from '@nestjs/jwt';
 import { DuplicateUsernameException } from 'src/core/common/exceptions/exceptions';
-import { UserModel } from 'src/domain/entities/models/user.model';
+import { UserModel } from 'src/domain/models/user.model';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 
 @Injectable()
 export class AuthService {
@@ -29,7 +29,7 @@ export class AuthService {
       throw new DuplicateUsernameException(username);
     }
 
-    const hashedPassword = await HashMaker.hashPassword(dto.password);
+    const hashedPassword = await HashMaker.hashPassword(password);
 
     const userEntity = this.userRepo.create({
       ...dto,
@@ -39,7 +39,7 @@ export class AuthService {
     await this.userRepo.save(userEntity);
 
     const payload = {
-      sub: userEntity.id,
+      id: userEntity.id,
       username: userEntity.username,
       role: userEntity.role,
     };
@@ -81,7 +81,7 @@ export class AuthService {
     }
 
     const payload = {
-      sub: userEntity.id,
+      id: userEntity.id,
       username: userEntity.username,
       role: userEntity.role,
     };

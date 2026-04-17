@@ -4,26 +4,45 @@ import {
   IsOptional,
   IsArray,
   IsNotEmpty,
+  IsBoolean,
+  Length,
+  Max,
+  Min,
 } from 'class-validator';
 
 export class CreateCarDto {
-  @IsNotEmpty()
   @IsString()
-  name: string;
+  @Length(2, 100)
+  title: string;
 
-  @IsNotEmpty()
   @IsString()
+  @Length(2, 50)
   brand: string;
 
-  @IsNotEmpty()
   @IsString()
+  @Length(1, 50)
   model: string;
 
-  @IsNotEmpty()
   @IsNumber()
+  @Min(1980)
+  @Max(new Date().getFullYear())
+  year: number;
+
+  @IsNumber()
+  @Min(1)
+  @Max(10000)
   pricePerDay: number;
+
+  @IsString()
+  @Length(2, 100)
+  location: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isAvailable?: boolean;
 
   @IsOptional()
   @IsArray()
-  image?: string[];
+  @IsString({ each: true })
+  images?: string[];
 }

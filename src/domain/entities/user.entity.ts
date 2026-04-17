@@ -9,20 +9,13 @@ import {
 } from 'typeorm';
 import { CarEntity } from './car.entity';
 import { BookingEntity } from './booking.entity';
-import { IsNotEmpty } from 'class-validator';
-import { Exclude } from 'class-transformer';
+import type { Address } from 'src/core/common/types/address.type';
 
 export enum Role {
   USER = 'USER',
   PROVIDER = 'PROVIDER',
   ADMIN = 'ADMIN',
 }
-
-export type Address = {
-  addressLine1: string;
-  addressLine2?: string;
-  city: string;
-};
 
 @Entity('users')
 export class UserEntity {

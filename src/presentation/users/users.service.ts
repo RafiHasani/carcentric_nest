@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { UserNotFoundException } from 'src/core/common/exceptions/exceptions';
 import { UpdateUserDto } from './dtos/update_user_dto';
-import { UserModel } from 'src/domain/entities/models/user.model';
+import { UserModel } from 'src/domain/models/user.model';
 
 @Injectable()
 export class UsersService {

@@ -1,6 +1,7 @@
 // users/models/user-response.model.ts
 
-import { Role, Address, UserEntity } from 'src/domain/entities/user.entity';
+import { Address } from 'src/core/common/types/address.type';
+import { Role, UserEntity } from 'src/domain/entities/user.entity';
 
 export class UserModel {
   id: string;
