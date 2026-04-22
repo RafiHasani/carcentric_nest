@@ -1,4 +1,4 @@
-import { IsNumber, IsOptional, MaxLength } from 'class-validator';
+import { IsNumber } from 'class-validator';
 // cars/entities/car.entity.ts
 import {
   Entity,
@@ -7,11 +7,13 @@ import {
   ManyToOne,
   OneToMany,
   CreateDateColumn,
+  BeforeInsert,
 } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { BookingEntity } from './booking.entity';
 import { IsNotEmpty, IsString } from 'class-validator';
 import type { Address } from 'src/core/common/types/address.type';
+import slugify from 'slugify';
 
 @Entity('cars')
 export class CarEntity {
@@ -55,4 +57,25 @@ export class CarEntity {
 
   @CreateDateColumn()
   createdAt: Date;
+
+  @Column({ unique: true }) // Slugs MUST be unique
+  slug: string;
+
+  @BeforeInsert()
+  generateSlug() {
+    const now = new Date();
+
+    const day = String(now.getDate()).padStart(2, '0');
+    const hour = String(now.getHours()).padStart(2, '0');
+    const min = String(now.getMinutes()).padStart(2, '0');
+    const sec = String(now.getSeconds()).padStart(2, '0');
+
+    // Format: Day + Hour + Minute + Second
+    const timeSuffix = `${day}${hour}${min}${sec}`;
+
+    this.slug = slugify(`${this.brand} ${this.model} ${timeSuffix}`, {
+      lower: true,
+      strict: true,
+    });
+  }
 }

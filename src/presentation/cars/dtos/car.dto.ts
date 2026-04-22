@@ -8,7 +8,9 @@ import {
   Length,
   Max,
   Min,
+  IsObject,
 } from 'class-validator';
+import type { Address } from 'src/core/common/types/address.type';
 
 export class CreateCarDto {
   @IsString()
@@ -33,11 +35,14 @@ export class CreateCarDto {
   @Max(10000)
   pricePerDay: number;
 
-  @IsString()
-  @Length(2, 100)
-  location: string;
-
   @IsOptional()
+  @IsObject()
+  address?: {
+    addressLine1: string;
+    addressLine2?: string;
+    city: string;
+  };
+
   @IsBoolean()
   isAvailable?: boolean;
 

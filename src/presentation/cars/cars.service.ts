@@ -1,3 +1,4 @@
+import { SearchService } from './../search/search.service';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CarEntity } from 'src/domain/entities/car.entity';
@@ -5,12 +6,15 @@ import { Repository } from 'typeorm';
 import { CreateCarDto } from './dtos/car.dto';
 import { UpdateCarDto } from './dtos/car.update.dto';
 import { CarModel } from 'src/domain/models/car.model';
+import { NotFoundException } from 'src/core/common/exceptions/exceptions';
+import { FilterCarDto } from './dtos/car.filter.dto';
 
 @Injectable()
 export class CarsService {
   constructor(
     @InjectRepository(CarEntity)
     private carRepo: Repository<CarEntity>,
+    private searchService: SearchService,
   ) {}
 
   async create(ownerId: string, dto: CreateCarDto) {
@@ -39,6 +43,16 @@ export class CarsService {
     });
 
     if (!car) throw new Error('Car not found');
+
+    return CarModel.fromEntity(car);
+  }
+
+  async findBySlug(slug: string) {
+    const car = await this.carRepo.findOne({ where: { slug } });
+
+    if (!car) {
+      throw new NotFoundException(`Car with slug "${slug}" not found`);
+    }
 
     return CarModel.fromEntity(car);
   }
@@ -78,5 +92,40 @@ export class CarsService {
     await this.carRepo.remove(car);
 
     return { message: 'Car deleted successfully' };
+  }
+
+  async searchCheapCars(maxPrice: Number) {
+    const query = {
+      range: { pricePerDay: { lte: maxPrice } },
+    };
+    return this.searchService.search<CarEntity>('cars', query);
+  }
+
+  async findFilteredCars(filterDto: FilterCarDto) {
+    const { brand, model, maxPrice, isAvailable, title } = filterDto;
+
+    const must: any[] = [];
+    const filter: any[] = [];
+
+    if (brand) must.push({ match: { brand } });
+    if (model) must.push({ match: { model } });
+    if (title) must.push({ match: { title } });
+
+    if (isAvailable !== undefined) {
+      filter.push({ term: { isAvailable } });
+    }
+
+    if (maxPrice) {
+      filter.push({ range: { pricePerDay: { lte: maxPrice } } });
+    }
+
+    const query = {
+      bool: {
+        must: must.length > 0 ? must : { match_all: {} },
+        filter: filter,
+      },
+    };
+
+    return this.searchService.search<CarEntity>('cars', query);
   }
 }

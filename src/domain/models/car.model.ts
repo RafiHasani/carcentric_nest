@@ -1,3 +1,4 @@
+import { Address } from 'src/core/common/types/address.type';
 import { CarEntity } from '../entities/car.entity';
 
 export class CarModel {
@@ -6,6 +7,7 @@ export class CarModel {
   model: string;
   pricePerDay: number;
   isAvailable: boolean;
+  address?: Address;
   image?: string[];
   ownerId: string;
   createdAt: Date;
@@ -20,6 +22,7 @@ export class CarModel {
       brand: car.brand,
       model: car.model,
       pricePerDay: Number(car.pricePerDay),
+      address: car.address,
       isAvailable: car.isAvailable,
       image: car.images,
       ownerId: car.owner?.id,

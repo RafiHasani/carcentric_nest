@@ -58,6 +58,15 @@ export class UserNotFoundException extends BaseHttpException {
 }
 
 /**
+ * 404 Not Found
+ */
+export class NotFoundException extends BaseHttpException {
+  constructor(identifier: string | number) {
+    super(`'${identifier}'`, HttpStatus.NOT_FOUND, 'Not Found');
+  }
+}
+
+/**
  * 401 Unauthorized
  */
 export class InvalidCredentialsException extends BaseHttpException {

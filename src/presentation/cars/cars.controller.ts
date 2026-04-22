@@ -6,11 +6,13 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Request,
 } from '@nestjs/common';
 import { CarsService } from './cars.service';
 import { CreateCarDto } from './dtos/car.dto';
 import { UpdateCarDto } from './dtos/car.update.dto';
+import { FilterCarDto } from './dtos/car.filter.dto';
 
 @Controller('cars')
 export class CarsController {
@@ -34,6 +36,11 @@ export class CarsController {
     return this.carsService.findOne(id);
   }
 
+  @Get(':slug')
+  async findBySlug(@Param('slug') slug: string) {
+    return this.carsService.findBySlug(slug);
+  }
+
   @Patch(':id')
   update(@Param('id') id: string, @Request() req, @Body() dto: UpdateCarDto) {
     return this.carsService.update(id, req.user.sub, dto);
@@ -42,5 +49,15 @@ export class CarsController {
   @Delete(':id')
   remove(@Param('id') id: string, @Request() req) {
     return this.carsService.remove(id, req.user.sub);
+  }
+
+  @Get('cheap')
+  async findCheapCars(@Body() filter: FilterCarDto) {
+    this.carsService.searchCheapCars(filter.maxPrice ?? 0);
+  }
+
+  @Get()
+  async getCars(@Query() filterDto: FilterCarDto) {
+    return this.carsService.findFilteredCars(filterDto);
   }
 }

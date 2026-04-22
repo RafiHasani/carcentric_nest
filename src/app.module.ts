@@ -10,16 +10,17 @@ import jwt_configuration from './core/config/jwt_configuration';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './presentation/auth/auth.guard';
 import { CarsModule } from './presentation/cars/cars.module';
-import { CarsController } from './presentation/cars/cars.controller';
 import { UserEntity } from './domain/entities/user.entity';
 import { CarEntity } from './domain/entities/car.entity';
 import { BookingEntity } from './domain/entities/booking.entity';
+import { SearchModule } from './presentation/search/search.module';
+import elk_configuration from './core/config/elk_configuration';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [configuration, jwt_configuration],
+      load: [configuration, jwt_configuration, elk_configuration],
     }),
 
     TypeOrmModule.forRootAsync({
@@ -40,6 +41,7 @@ import { BookingEntity } from './domain/entities/booking.entity';
     AuthModule,
     UsersModule,
     CarsModule,
+    SearchModule,
   ],
   controllers: [AppController],
   providers: [
