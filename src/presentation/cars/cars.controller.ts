@@ -27,8 +27,18 @@ export class CarsController {
   }
 
   @Get()
+  async getCars(@Query() filterDto: FilterCarDto) {
+    return this.carsService.findFilteredCars(filterDto);
+  }
+
+  @Get()
   findAll() {
     return this.carsService.findAll();
+  }
+
+  @Get('mycars')
+  async getMyCars() {
+    return this.carsService.myCars();
   }
 
   @Get(':id')
@@ -54,10 +64,5 @@ export class CarsController {
   @Get('cheap')
   async findCheapCars(@Body() filter: FilterCarDto) {
     this.carsService.searchCheapCars(filter.maxPrice ?? 0);
-  }
-
-  @Get()
-  async getCars(@Query() filterDto: FilterCarDto) {
-    return this.carsService.findFilteredCars(filterDto);
   }
 }

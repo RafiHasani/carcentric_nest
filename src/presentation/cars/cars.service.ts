@@ -28,6 +28,12 @@ export class CarsService {
     return CarModel.fromEntity(saved);
   }
 
+  async myCars() {
+    const cars = await this.carRepo.find();
+
+    return CarModel.fromEntities(cars);
+  }
+
   async findAll() {
     const cars = await this.carRepo.find({
       relations: ['owner'],
@@ -94,7 +100,7 @@ export class CarsService {
     return { message: 'Car deleted successfully' };
   }
 
-  async searchCheapCars(maxPrice: Number) {
+  async searchCheapCars(maxPrice: number) {
     const query = {
       range: { pricePerDay: { lte: maxPrice } },
     };
@@ -122,7 +128,7 @@ export class CarsService {
     const query = {
       bool: {
         must: must.length > 0 ? must : { match_all: {} },
-        filter: filter,
+        // filter: filter,
       },
     };
 

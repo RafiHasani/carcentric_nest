@@ -1,0 +1,46 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: carcentric
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Elasticsearch Search Engine
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.3.3
+    pull_policy: missing
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false # Disables auth for easier local setup
+      - 'ES_JAVA_OPTS=-Xms512m -Xmx512m' # Adjust memory allocation
+    ports:
+      - '9200:9200'
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+
+  # NestJS Application
+  api:
+    build: .
+    ports:
+      - '3000:3000'
+      - '9229:9229' # Add this line
+    command: npm run start:debug # Add this line
+    volumes:
+      - .:/usr/src/app # Syncs your code
+      - /usr/src/app/node_modules # Prevents local node_modules from overwriting container's
+    depends_on:
+      - postgres
+      - elasticsearch
+    environment:
+      DATABASE_HOST: postgres
+      ELASTICSEARCH_NODE: http://elasticsearch:9200
+
+volumes:
+  pgdata:
+  esdata:

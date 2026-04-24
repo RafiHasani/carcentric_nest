@@ -9,7 +9,12 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
         node: configService.get('ELASTICSEARCH_NODE'),
+        enableCompatibilityHeader: true,
+        tls: {
+          rejectUnauthorized: false,
+        },
       }),
+
       inject: [ConfigService],
     }),
   ],

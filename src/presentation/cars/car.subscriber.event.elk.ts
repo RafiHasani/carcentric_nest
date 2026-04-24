@@ -4,29 +4,37 @@ import {
   InsertEvent,
   UpdateEvent,
   RemoveEvent,
+  DataSource, // 1. Import DataSource
 } from 'typeorm';
+import { Injectable } from '@nestjs/common'; // 2. Add Injectable
 import { ElasticsearchService } from '@nestjs/elasticsearch';
 import { CarEntity } from 'src/domain/entities/car.entity';
 
+@Injectable() // 3. Ensure it's a NestJS provider
 @EventSubscriber()
 export class CarSubscriber implements EntitySubscriberInterface<CarEntity> {
-  constructor(private readonly elasticsearchService: ElasticsearchService) {}
+  constructor(
+    private readonly dataSource: DataSource, // 4. Inject DataSource
+    private readonly elasticsearchService: ElasticsearchService,
+  ) {
+    // 5. Manually register this instance into TypeORM
+    this.dataSource.subscribers.push(this);
+  }
 
   listenTo() {
     return CarEntity;
   }
 
-  // Sync after a new car is created
-  afterInsert(event: InsertEvent<CarEntity>) {
-    this.syncToElastic(event.entity);
+  // Use async/await to ensure the sync actually finishes or catches errors
+  async afterInsert(event: InsertEvent<CarEntity>) {
+    await this.syncToElastic(event.entity);
   }
 
-  // Sync after a car is updated
-  afterUpdate(event: UpdateEvent<CarEntity>) {
-    this.syncToElastic(event.databaseEntity);
+  async afterUpdate(event: UpdateEvent<CarEntity>) {
+    // Note: Use 'entity' if 'databaseEntity' is not fully populated yet
+    await this.syncToElastic(event.databaseEntity);
   }
 
-  // Remove from Elastic if deleted in SQL
   async afterRemove(event: RemoveEvent<CarEntity>) {
     await this.elasticsearchService.delete({
       index: 'cars',
@@ -35,17 +43,22 @@ export class CarSubscriber implements EntitySubscriberInterface<CarEntity> {
   }
 
   private async syncToElastic(car: CarEntity) {
-    await this.elasticsearchService.index({
-      index: 'cars',
-      id: car.id.toString(),
-      document: {
-        brand: car.brand,
-        model: car.model,
-        price: car.pricePerDay,
-        slug: car.slug, // Include the slug we generated!
-        // likes: 0,
-        createdAt: car.createdAt,
-      },
-    });
+    try {
+      await this.elasticsearchService.index({
+        index: 'cars',
+        id: car.id.toString(),
+        document: {
+          title: car.title,
+          brand: car.brand,
+          model: car.model,
+          price: car.pricePerDay,
+          slug: car.slug,
+          createdAt: car.createdAt,
+        },
+      });
+      console.log(`Synced car ${car.id} to Elasticsearch`);
+    } catch (error) {
+      console.error('Elasticsearch Sync Error:', error);
+    }
   }
 }

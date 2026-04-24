@@ -8,6 +8,7 @@ import {
   OneToMany,
   CreateDateColumn,
   BeforeInsert,
+  JoinColumn,
 } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { BookingEntity } from './booking.entity';
@@ -49,7 +50,11 @@ export class CarEntity {
   @Column({ type: 'json', nullable: true })
   images: string[];
 
+  @Column({ type: 'uuid' })
+  ownerId: string;
+
   @ManyToOne(() => UserEntity, (user) => user.cars, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'ownerId' })
   owner: UserEntity;
 
   @OneToMany(() => BookingEntity, (booking) => booking.car)

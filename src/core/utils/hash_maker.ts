@@ -1,4 +1,4 @@
-import * as bcrypt from 'bcrypt-ts';
+import * as bcrypt from 'bcryptjs';
 
 export class HashMaker {
   static async hashPassword(password: string): Promise<string> {
