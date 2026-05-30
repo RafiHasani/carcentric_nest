@@ -8,6 +8,7 @@ import { UpdateCarDto } from './dtos/car.update.dto';
 import { CarModel } from 'src/domain/models/car.model';
 import { NotFoundException } from 'src/core/common/exceptions/exceptions';
 import { FilterCarDto } from './dtos/car.filter.dto';
+import { QueryDslQueryContainer } from '@elastic/elasticsearch/lib/api/types';
 
 @Injectable()
 export class CarsService {
@@ -101,9 +102,12 @@ export class CarsService {
   }
 
   async searchCheapCars(maxPrice: number) {
-    const query = {
-      range: { pricePerDay: { lte: maxPrice } },
+    const query: QueryDslQueryContainer = {
+      range: {
+        price: { lte: maxPrice },
+      },
     };
+
     return this.searchService.search<CarEntity>('cars', query);
   }
 
@@ -122,13 +126,13 @@ export class CarsService {
     }
 
     if (maxPrice) {
-      filter.push({ range: { pricePerDay: { lte: maxPrice } } });
+      filter.push({ range: { price: { lte: maxPrice } } });
     }
 
     const query = {
       bool: {
         must: must.length > 0 ? must : { match_all: {} },
-        // filter: filter,
+        filter: filter,
       },
     };
 

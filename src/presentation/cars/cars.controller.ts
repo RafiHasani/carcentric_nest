@@ -41,6 +41,11 @@ export class CarsController {
     return this.carsService.myCars();
   }
 
+  @Get('cheap')
+  async findCheapCars(@Query() filter: FilterCarDto) {
+    this.carsService.searchCheapCars(filter.maxPrice ?? 0);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.carsService.findOne(id);
@@ -59,10 +64,5 @@ export class CarsController {
   @Delete(':id')
   remove(@Param('id') id: string, @Request() req) {
     return this.carsService.remove(id, req.user.sub);
-  }
-
-  @Get('cheap')
-  async findCheapCars(@Body() filter: FilterCarDto) {
-    this.carsService.searchCheapCars(filter.maxPrice ?? 0);
   }
 }
