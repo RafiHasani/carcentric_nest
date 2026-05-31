@@ -13,6 +13,8 @@ import { CarsService } from './cars.service';
 import { CreateCarDto } from './dtos/car.dto';
 import { UpdateCarDto } from './dtos/car.update.dto';
 import { FilterCarDto } from './dtos/car.filter.dto';
+import { Public } from '@core/infrustructure/public.decorator';
+import { PaginationDto } from './dtos/car.pagination.dto';
 
 @Controller('cars')
 export class CarsController {
@@ -26,26 +28,32 @@ export class CarsController {
     return this.carsService.create(id, dto);
   }
 
+  @Public()
   @Get()
-  async getCars(@Query() filterDto: FilterCarDto) {
+  async getCars(@Query() paginate: PaginationDto) {
+    return this.carsService.getCarsPaginated(paginate);
+  }
+
+  @Public()
+  @Get('search')
+  async searchCars(@Query() filterDto: FilterCarDto) {
     return this.carsService.findFilteredCars(filterDto);
   }
 
-  @Get()
-  findAll() {
-    return this.carsService.findAll();
-  }
-
   @Get('mycars')
-  async getMyCars() {
-    return this.carsService.myCars();
+  async getMyCars(@Request() req) {
+    const user = req.user;
+    const id = user.id;
+    return this.carsService.myCars(id);
   }
 
+  @Public()
   @Get('cheap')
   async findCheapCars(@Query() filter: FilterCarDto) {
     this.carsService.searchCheapCars(filter.maxPrice ?? 0);
   }
 
+  @Public()
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.carsService.findOne(id);

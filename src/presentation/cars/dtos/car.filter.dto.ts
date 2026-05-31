@@ -7,8 +7,9 @@ import {
   Min,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { PaginationDto } from './car.pagination.dto';
 
-export class FilterCarDto {
+export class FilterCarDto extends PaginationDto {
   @IsOptional()
   @IsString()
   brand?: string;

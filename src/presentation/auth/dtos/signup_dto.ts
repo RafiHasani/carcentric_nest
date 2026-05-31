@@ -7,7 +7,7 @@ import {
   IsNotEmpty,
   IsEmail,
 } from 'class-validator';
-import { Role } from 'src/domain/entities/user.entity';
+import { Role } from 'src/core/common/enums/user.roles.enum';
 
 export class SignUpDto {
   @IsString()

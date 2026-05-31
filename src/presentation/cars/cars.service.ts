@@ -1,14 +1,16 @@
-import { SearchService } from './../search/search.service';
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 import { CarEntity } from 'src/domain/entities/car.entity';
+import { PaginationDto } from './dtos/car.pagination.dto';
+import { SearchService } from './../search/search.service';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateCarDto } from './dtos/car.dto';
 import { UpdateCarDto } from './dtos/car.update.dto';
-import { CarModel } from 'src/domain/models/car.model';
-import { NotFoundException } from 'src/core/common/exceptions/exceptions';
 import { FilterCarDto } from './dtos/car.filter.dto';
 import { QueryDslQueryContainer } from '@elastic/elasticsearch/lib/api/types';
+import { CarModel } from '@domain/models/car.model';
+import { Constants } from 'src/core/common/constants';
+import { PaginatedResponseModel } from 'src/domain/models/pagination.model';
 
 @Injectable()
 export class CarsService {
@@ -29,10 +31,16 @@ export class CarsService {
     return CarModel.fromEntity(saved);
   }
 
-  async myCars() {
-    const cars = await this.carRepo.find();
+  async myCars(myId: string) {
+    const myCars = this.carRepo.find({
+      where: {
+        owner: {
+          id: myId,
+        },
+      },
+    });
 
-    return CarModel.fromEntities(cars);
+    return myCars;
   }
 
   async findAll() {
@@ -111,8 +119,27 @@ export class CarsService {
     return this.searchService.search<CarEntity>('cars', query);
   }
 
+  async getCarsPaginated(paginate: PaginationDto) {
+    const { page, limit } = paginate;
+    const [cars, totalCount] = await this.carRepo.findAndCount({
+      skip: (page - 1) * limit,
+      take: limit ?? Constants.PAGE_LIMIT,
+      relations: ['owner'],
+    });
+
+    const carList = CarModel.fromEntities(cars);
+
+    return new PaginatedResponseModel<CarModel>(
+      carList,
+      totalCount,
+      page,
+      limit,
+    );
+  }
+
   async findFilteredCars(filterDto: FilterCarDto) {
-    const { brand, model, maxPrice, isAvailable, title } = filterDto;
+    const { brand, model, maxPrice, isAvailable, title, page, limit } =
+      filterDto;
 
     const must: any[] = [];
     const filter: any[] = [];
@@ -133,6 +160,8 @@ export class CarsService {
       bool: {
         must: must.length > 0 ? must : { match_all: {} },
         filter: filter,
+        size: limit ?? Constants.PAGE_LIMIT,
+        from: page ? (page - 1) * limit : 1,
       },
     };
 

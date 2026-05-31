@@ -35,7 +35,7 @@ import elk_configuration from './core/config/elk_configuration';
         entities: [UserEntity, CarEntity, BookingEntity],
         autoLoadEntities: true,
         synchronize: true,
-        logging: ['error'],
+        logging: ['query', 'error'],
       }),
     }),
     AuthModule,

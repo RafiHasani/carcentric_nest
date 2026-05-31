@@ -1,4 +1,3 @@
-import { UUID } from 'crypto';
 import {
   Column,
   CreateDateColumn,
@@ -10,12 +9,7 @@ import {
 import { CarEntity } from './car.entity';
 import { BookingEntity } from './booking.entity';
 import type { Address } from 'src/core/common/types/address.type';
-
-export enum Role {
-  USER = 'USER',
-  PROVIDER = 'PROVIDER',
-  ADMIN = 'ADMIN',
-}
+import { Role } from 'src/core/common/enums/user.roles.enum';
 
 @Entity('users')
 export class UserEntity {

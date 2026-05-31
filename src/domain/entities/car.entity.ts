@@ -13,11 +13,12 @@ import {
 import { UserEntity } from './user.entity';
 import { BookingEntity } from './booking.entity';
 import { IsNotEmpty, IsString } from 'class-validator';
-import type { Address } from 'src/core/common/types/address.type';
 import slugify from 'slugify';
+import type { Address } from '@core/common/types/address.type';
 
 @Entity('cars')
 export class CarEntity {
+  constructor() {}
   @PrimaryGeneratedColumn('uuid')
   id: string;
 

@@ -1,12 +1,4 @@
-import {
-  IsEmail,
-  isEmail,
-  IsNotEmpty,
-  isNotEmptyObject,
-  IsString,
-  Length,
-  Matches,
-} from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, Matches } from 'class-validator';
 import { Constants } from 'src/core/common/constants';
 export class SignInDto {
   @IsNotEmpty()
