@@ -1,5 +1,5 @@
 export class PaginatedResponseModel<T> {
-  data: T[]; // 💡 This holds your array of mapped response models
+  data?: T[];
 
   meta: {
     totalItems: number;
@@ -9,7 +9,7 @@ export class PaginatedResponseModel<T> {
     currentPage: number;
   };
 
-  constructor(data: T[], totalItems: number, page: number, limit: number) {
+  constructor(data: T[] = [], totalItems: number, page: number, limit: number) {
     this.data = data;
     this.meta = {
       totalItems,

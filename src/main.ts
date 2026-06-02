@@ -35,6 +35,15 @@ async function bootstrap() {
   app.useGlobalFilters(new GlobalExceptionFilter());
   app.useGlobalInterceptors(new TransformationInterceptor());
 
+  app.enableCors({
+    origin: [
+      'http://localhost:5500',
+      'http://localhost:3000', // Common Flutter web port range
+      'https://your-flutter-web-url.com',
+    ],
+    credentials: true,
+  });
+
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();

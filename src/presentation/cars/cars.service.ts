@@ -138,7 +138,7 @@ export class CarsService {
   }
 
   async findFilteredCars(filterDto: FilterCarDto) {
-    const { brand, model, maxPrice, isAvailable, title, page, limit } =
+    const { brand, model, maxPrice, isAvailable, title, page, limit, sort } =
       filterDto;
 
     const must: any[] = [];
@@ -160,11 +160,17 @@ export class CarsService {
       bool: {
         must: must.length > 0 ? must : { match_all: {} },
         filter: filter,
-        size: limit ?? Constants.PAGE_LIMIT,
-        from: page ? (page - 1) * limit : 1,
       },
     };
 
-    return this.searchService.search<CarEntity>('cars', query);
+    const [cars, total] = await this.searchService.search<CarEntity>(
+      'cars',
+      query,
+      page,
+      limit,
+      sort,
+    );
+
+    return new PaginatedResponseModel(cars, total, page, limit);
   }
 }

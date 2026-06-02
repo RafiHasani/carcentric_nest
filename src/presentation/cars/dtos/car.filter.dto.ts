@@ -8,6 +8,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PaginationDto } from './car.pagination.dto';
+import type { SortOrder } from '@elastic/elasticsearch/lib/api/types';
 
 export class FilterCarDto extends PaginationDto {
   @IsOptional()
@@ -32,4 +33,8 @@ export class FilterCarDto extends PaginationDto {
   @IsOptional()
   @IsString()
   title?: string;
+
+  @IsOptional()
+  @IsString()
+  sort?: SortOrder;
 }
