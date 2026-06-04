@@ -45,7 +45,7 @@ export class CarEntity {
   @Column({ type: 'json', nullable: true })
   address?: Address;
 
-  @Column({ default: true })
+  @Column({ default: false })
   isAvailable: boolean;
 
   @Column({ type: 'json', nullable: true })
@@ -64,7 +64,7 @@ export class CarEntity {
   @CreateDateColumn()
   createdAt: Date;
 
-  @Column({ unique: true }) // Slugs MUST be unique
+  @Column({ unique: true })
   slug: string;
 
   @BeforeInsert()
@@ -76,7 +76,6 @@ export class CarEntity {
     const min = String(now.getMinutes()).padStart(2, '0');
     const sec = String(now.getSeconds()).padStart(2, '0');
 
-    // Format: Day + Hour + Minute + Second
     const timeSuffix = `${day}${hour}${min}${sec}`;
 
     this.slug = slugify(`${this.brand} ${this.model} ${timeSuffix}`, {

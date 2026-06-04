@@ -39,9 +39,10 @@ async function bootstrap() {
     origin: [
       'http://localhost:5500',
       'http://localhost:3000', // Common Flutter web port range
-      'https://your-flutter-web-url.com',
+      // 'https://your-flutter-web-url.com', website deployed to server
     ],
     credentials: true,
+    allowedHeaders: 'Content-Type, Accept, Authorization',
   });
 
   await app.listen(process.env.PORT ?? 3000);
