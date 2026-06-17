@@ -1,40 +1,50 @@
+import { UsersService } from './../../presentation/users/users.service';
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
-import {
-  InvalidCredentialsException,
-  UnauthorizedRequestException,
-} from 'src/core/common/exceptions/exceptions';
-import { IS_PUBLIC_KEY } from 'src/core/infrustructure/public.decorator';
+import { UnauthorizedRequestException } from 'src/core/common/exceptions/exceptions';
+import { IS_ADMIN_KEY } from '../decorators/admin.decorator';
+import { Role } from '../common/enums/user.roles.enum';
 
 @Injectable()
-export class AuthGuard implements CanActivate {
+export class AdminGuard implements CanActivate {
   constructor(
     private jwtService: JwtService,
+    private usersService: UsersService,
     private reflector: Reflector,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+    const isAdmin = this.reflector.getAllAndOverride<boolean>(IS_ADMIN_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
-    if (isPublic) {
+
+    if (!isAdmin) {
       return true;
     }
 
     const request = context.switchToHttp().getRequest();
     const token = this.extractTokenFromHeader(request);
+
     if (!token) {
       throw new UnauthorizedRequestException();
     }
     try {
       const payload = await this.jwtService.verifyAsync(token);
+      const user = await this.usersService.getUserProfile(payload.id);
+      if (!user) {
+        throw new UnauthorizedRequestException();
+      }
 
-      request['user'] = payload;
+      if (user.role === Role.ADMIN && isAdmin) {
+        request['user'] = payload;
+      } else {
+        throw new UnauthorizedRequestException();
+      }
     } catch {
-      throw new InvalidCredentialsException();
+      throw new UnauthorizedRequestException();
     }
     return true;
   }

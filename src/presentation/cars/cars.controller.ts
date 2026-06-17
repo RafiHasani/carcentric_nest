@@ -13,7 +13,7 @@ import { CarsService } from './cars.service';
 import { CreateCarDto } from './dtos/car.dto';
 import { UpdateCarDto } from './dtos/car.update.dto';
 import { FilterCarDto } from './dtos/car.filter.dto';
-import { Public } from '@core/infrustructure/public.decorator';
+import { Public } from 'src/core/decorators/public.decorator';
 import { PaginationDto } from './dtos/car.pagination.dto';
 
 @Controller('cars')

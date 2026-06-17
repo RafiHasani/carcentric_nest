@@ -2,7 +2,7 @@ import { AuthService } from './auth.service';
 import { Body, Controller, Post } from '@nestjs/common';
 import { SignUpDto } from './dtos/signup_dto';
 import { SignInDto } from './dtos/signin_dto';
-import { Public } from 'src/core/infrustructure/public.decorator';
+import { Public } from 'src/core/decorators/public.decorator';
 
 @Controller('auth')
 export class AuthController {

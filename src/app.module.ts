@@ -8,13 +8,16 @@ import configuration from './core/config/db_configuration';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import jwt_configuration from './core/config/jwt_configuration';
 import { APP_GUARD } from '@nestjs/core';
-import { AuthGuard } from './presentation/auth/auth.guard';
 import { CarsModule } from './presentation/cars/cars.module';
 import { UserEntity } from './domain/entities/user.entity';
 import { CarEntity } from './domain/entities/car.entity';
 import { BookingEntity } from './domain/entities/booking.entity';
 import { SearchModule } from './presentation/search/search.module';
 import elk_configuration from './core/config/elk_configuration';
+import { BrandsModule } from './presentation/brands/brands.module';
+import { AuthGuard } from './core/guards/auth.guard';
+import { AdminGuard } from './core/guards/admin.guard';
+import { BrandEntity } from './domain/entities/brands.entity';
 
 @Module({
   imports: [
@@ -32,7 +35,7 @@ import elk_configuration from './core/config/elk_configuration';
         username: config.get('database.username'),
         password: config.get('database.password'),
         database: config.get('database.name'),
-        entities: [UserEntity, CarEntity, BookingEntity],
+        entities: [BrandEntity, UserEntity, CarEntity, BookingEntity],
         autoLoadEntities: true,
         synchronize: true,
         logging: ['query', 'error'],
@@ -42,12 +45,17 @@ import elk_configuration from './core/config/elk_configuration';
     UsersModule,
     CarsModule,
     SearchModule,
+    BrandsModule,
   ],
   controllers: [AppController],
   providers: [
     {
       provide: APP_GUARD,
       useClass: AuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: AdminGuard,
     },
     AppService,
   ],
