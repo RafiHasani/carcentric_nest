@@ -41,7 +41,6 @@ async function bootstrap() {
       'http://localhost:3000', // Common Flutter web port range
       // 'https://your-flutter-web-url.com', website deployed to server
     ],
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
     allowedHeaders: 'Content-Type, Accept, Authorization',
   });
