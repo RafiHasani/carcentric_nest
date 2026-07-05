@@ -25,7 +25,9 @@ export class BrandsService {
   }
 
   async findAll(): Promise<BrandModel[]> {
-    const brands = await this.brandRepo.find();
+    const brands = (await this.brandRepo.find()).sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
     return BrandModel.fromEntities(brands);
   }
 

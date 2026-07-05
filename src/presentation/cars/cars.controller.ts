@@ -54,6 +54,12 @@ export class CarsController {
   }
 
   @Public()
+  @Get('recent')
+  async findRecentlyAddedCars(@Query() filter: FilterCarDto) {
+    this.carsService.getCarsRecentlyAdded(filter);
+  }
+
+  @Public()
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.carsService.findOne(id);

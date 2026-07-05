@@ -3,7 +3,7 @@ import { PaginationDto } from './dtos/car.pagination.dto';
 import { SearchService } from './../search/search.service';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { MoreThanOrEqual, Repository } from 'typeorm';
 import { CreateCarDto } from './dtos/car.dto';
 import { UpdateCarDto } from './dtos/car.update.dto';
 import { FilterCarDto } from './dtos/car.filter.dto';
@@ -117,6 +117,29 @@ export class CarsService {
     };
 
     return this.searchService.search<CarEntity>('cars', query);
+  }
+
+  async getCarsRecentlyAdded(filter: FilterCarDto) {
+    const { brand, page, limit } = filter;
+    const threeWeeksAgo = new Date();
+    threeWeeksAgo.setDate(threeWeeksAgo.getDate() - 21);
+
+    const whereConditions: any = {
+      createdAt: MoreThanOrEqual(threeWeeksAgo),
+    };
+
+    if (brand) {
+      whereConditions.brand = brand;
+    }
+
+    const [cars, totalCount] = await this.carRepo.findAndCount({
+      skip: (page - 1) * limit,
+      take: limit ?? Constants.PAGE_LIMIT,
+      where: whereConditions,
+      order: { createdAt: 'DESC' },
+    });
+
+    return new PaginatedResponseModel<CarModel>(cars, totalCount, page, limit);
   }
 
   async getCarsPaginated(paginate: PaginationDto) {

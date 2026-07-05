@@ -1,0 +1,16 @@
+export enum CarType {
+  SEDAN = 'sedan',
+  SUV = 'suv',
+  CROSSOVER = 'crossover',
+  HATCHBACK = 'hatchback',
+  COUPE = 'coupe',
+  CONVERTIBLE = 'convertible',
+  STATION_WAGON = 'station_wagon',
+  PICKUP_TRUCK = 'pickup_truck',
+  VAN = 'van',
+  MINIVAN = 'minivan',
+  SPORTS_CAR = 'sports_car',
+  LUXURY = 'luxury',
+  OFF_ROAD = 'off_road',
+  COMMERCIAL = 'commercial',
+}

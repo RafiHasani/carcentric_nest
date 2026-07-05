@@ -9,14 +9,17 @@ import {
   CreateDateColumn,
   BeforeInsert,
   JoinColumn,
+  Index,
 } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { BookingEntity } from './booking.entity';
 import { IsNotEmpty, IsString } from 'class-validator';
 import slugify from 'slugify';
 import type { Address } from '@core/common/types/address.type';
+import { CarType } from 'src/core/common/enums/cartype.enum';
 
 @Entity('cars')
+@Index(['brand', 'createdAt'])
 export class CarEntity {
   constructor() {}
   @PrimaryGeneratedColumn('uuid')
@@ -41,6 +44,13 @@ export class CarEntity {
   @Column('float')
   @IsNumber()
   pricePerDay: number;
+
+  @Column({
+    type: 'enum',
+    enum: CarType,
+    default: CarType.SUV,
+  })
+  type: CarType;
 
   @Column({ type: 'json', nullable: true })
   address?: Address;
