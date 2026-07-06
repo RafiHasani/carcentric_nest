@@ -3,7 +3,13 @@ import { PaginationDto } from './dtos/car.pagination.dto';
 import { SearchService } from './../search/search.service';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { MoreThanOrEqual, Repository } from 'typeorm';
+import {
+  Equal,
+  FindOptionsWhere,
+  ILike,
+  MoreThanOrEqual,
+  Repository,
+} from 'typeorm';
 import { CreateCarDto } from './dtos/car.dto';
 import { UpdateCarDto } from './dtos/car.update.dto';
 import { FilterCarDto } from './dtos/car.filter.dto';
@@ -122,24 +128,46 @@ export class CarsService {
   async getCarsRecentlyAdded(filter: FilterCarDto) {
     const { brand, page, limit } = filter;
     const threeWeeksAgo = new Date();
-    threeWeeksAgo.setDate(threeWeeksAgo.getDate() - 21);
+    threeWeeksAgo.setDate(threeWeeksAgo.getDate() - 100);
 
-    const whereConditions: any = {
-      createdAt: MoreThanOrEqual(threeWeeksAgo),
-    };
+    const where: FindOptionsWhere<CarEntity> = {};
 
-    if (brand) {
-      whereConditions.brand = brand;
+    if (brand != undefined) {
+      if (brand == 'all') {
+        where.createdAt = MoreThanOrEqual(threeWeeksAgo);
+        const [cars, totalCount] = await this.carRepo.findAndCount({
+          skip: (page - 1) * limit,
+          take: limit ?? Constants.PAGE_LIMIT,
+          where: where,
+          order: { createdAt: 'DESC' },
+          relations: ['owner'],
+        });
+
+        return new PaginatedResponseModel<CarModel>(
+          cars,
+          totalCount,
+          page,
+          limit,
+        );
+      } else {
+        where.brand = ILike(brand);
+        where.createdAt = MoreThanOrEqual(threeWeeksAgo);
+        const [cars, totalCount] = await this.carRepo.findAndCount({
+          skip: (page - 1) * limit,
+          take: limit ?? Constants.PAGE_LIMIT,
+          where: where,
+          order: { createdAt: 'DESC' },
+          relations: ['owner'],
+        });
+
+        return new PaginatedResponseModel<CarModel>(
+          cars,
+          totalCount,
+          page,
+          limit,
+        );
+      }
     }
-
-    const [cars, totalCount] = await this.carRepo.findAndCount({
-      skip: (page - 1) * limit,
-      take: limit ?? Constants.PAGE_LIMIT,
-      where: whereConditions,
-      order: { createdAt: 'DESC' },
-    });
-
-    return new PaginatedResponseModel<CarModel>(cars, totalCount, page, limit);
   }
 
   async getCarsPaginated(paginate: PaginationDto) {
