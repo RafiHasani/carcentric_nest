@@ -18,6 +18,7 @@ import { BrandsModule } from './presentation/brands/brands.module';
 import { AuthGuard } from './core/guards/auth.guard';
 import { AdminGuard } from './core/guards/admin.guard';
 import { BrandEntity } from './domain/entities/brands.entity';
+import { dataSourceOptions } from './data-source';
 
 @Module({
   imports: [
@@ -25,6 +26,8 @@ import { BrandEntity } from './domain/entities/brands.entity';
       isGlobal: true,
       load: [configuration, jwt_configuration, elk_configuration],
     }),
+
+    TypeOrmModule.forRoot(dataSourceOptions),
 
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
@@ -37,7 +40,7 @@ import { BrandEntity } from './domain/entities/brands.entity';
         database: config.get('database.name'),
         entities: [BrandEntity, UserEntity, CarEntity, BookingEntity],
         autoLoadEntities: true,
-        synchronize: true,
+        synchronize: false,
         logging: ['query', 'error'],
       }),
     }),
