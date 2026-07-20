@@ -26,9 +26,6 @@ import { dataSourceOptions } from './data-source';
       isGlobal: true,
       load: [configuration, jwt_configuration, elk_configuration],
     }),
-
-    TypeOrmModule.forRoot(dataSourceOptions),
-
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -40,7 +37,6 @@ import { dataSourceOptions } from './data-source';
         database: config.get('database.name'),
         entities: [BrandEntity, UserEntity, CarEntity, BookingEntity],
         autoLoadEntities: true,
-        synchronize: false,
         logging: ['query', 'error'],
       }),
     }),

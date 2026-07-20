@@ -1,3 +1,4 @@
+import { double } from '@elastic/elasticsearch/lib/api/types';
 import {
   IsString,
   IsNumber,
@@ -10,7 +11,7 @@ import {
   Min,
   IsObject,
 } from 'class-validator';
-import type { Address } from 'src/core/common/types/address.type';
+import type { Cordinate } from 'src/core/common/types/address.type';
 
 export class CreateCarDto {
   @IsString()
@@ -41,6 +42,7 @@ export class CreateCarDto {
     addressLine1: string;
     addressLine2?: string;
     city: string;
+    cordinate: { lat: double; lng: double };
   };
 
   @IsBoolean()
