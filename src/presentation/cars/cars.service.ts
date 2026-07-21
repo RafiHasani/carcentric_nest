@@ -17,7 +17,6 @@ import { QueryDslQueryContainer } from '@elastic/elasticsearch/lib/api/types';
 import { CarModel } from '@domain/models/car.model';
 import { Constants } from 'src/core/common/constants';
 import { PaginatedResponseModel } from 'src/domain/models/pagination.model';
-import { StorageBucketService } from '../storage-bucket/storage-bucket.service';
 
 @Injectable()
 export class CarsService {
@@ -25,7 +24,6 @@ export class CarsService {
     @InjectRepository(CarEntity)
     private carRepo: Repository<CarEntity>,
     private searchService: SearchService,
-    private storageBucketService: StorageBucketService,
   ) {}
 
   async create(ownerId: string, dto: CreateCarDto) {
