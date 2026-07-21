@@ -74,9 +74,6 @@ export class CarEntity {
   @CreateDateColumn()
   createdAt: Date;
 
-  @CreateDateColumn()
-  updatedAt: Date;
-
   @Column({ unique: true })
   slug: string;
 

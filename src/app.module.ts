@@ -18,7 +18,8 @@ import { BrandsModule } from './presentation/brands/brands.module';
 import { AuthGuard } from './core/guards/auth.guard';
 import { AdminGuard } from './core/guards/admin.guard';
 import { BrandEntity } from './domain/entities/brands.entity';
-import { dataSourceOptions } from './data-source';
+import { StorageBucketService } from './presentation/storage-bucket/storage-bucket.service';
+import { StorageBucketModule } from './presentation/storage-bucket/storage-bucket.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { dataSourceOptions } from './data-source';
     CarsModule,
     SearchModule,
     BrandsModule,
+    StorageBucketModule,
   ],
   controllers: [AppController],
   providers: [
@@ -57,6 +59,7 @@ import { dataSourceOptions } from './data-source';
       useClass: AdminGuard,
     },
     AppService,
+    StorageBucketService,
   ],
 })
 export class AppModule {}
