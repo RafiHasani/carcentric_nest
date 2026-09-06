@@ -3,6 +3,7 @@ import { Body, Controller, Post } from '@nestjs/common';
 import { SignUpDto } from './dtos/signup_dto';
 import { SignInDto } from './dtos/signin_dto';
 import { Public } from 'src/core/decorators/public.decorator';
+import { UploadUrlsDto } from '../storage-bucket/dtos/upload_url_dto';
 
 @Controller('auth')
 export class AuthController {

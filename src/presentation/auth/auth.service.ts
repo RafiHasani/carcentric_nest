@@ -8,6 +8,8 @@ import { JwtService } from '@nestjs/jwt';
 import { DuplicateUsernameException } from 'src/core/common/exceptions/exceptions';
 import { UserModel } from 'src/domain/models/user.model';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { UploadUrlsDto } from '../storage-bucket/dtos/upload_url_dto';
+import { StorageBucketService } from '../storage-bucket/storage-bucket.service';
 
 @Injectable()
 export class AuthService {

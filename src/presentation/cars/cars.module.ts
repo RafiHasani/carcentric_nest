@@ -6,6 +6,7 @@ import { CarEntity } from 'src/domain/entities/car.entity';
 import { CarSubscriber } from './car.subscriber.event.elk';
 import { SearchModule } from '../search/search.module';
 import { StorageBucketModule } from '../storage-bucket/storage-bucket.module';
+import { StorageBucketService } from '../storage-bucket/storage-bucket.service';
 
 @Module({
   imports: [
@@ -13,7 +14,7 @@ import { StorageBucketModule } from '../storage-bucket/storage-bucket.module';
     TypeOrmModule.forFeature([CarEntity]),
     StorageBucketModule,
   ],
-  providers: [CarsService, CarSubscriber],
+  providers: [CarsService, CarSubscriber, StorageBucketService],
   controllers: [CarsController],
 })
 export class CarsModule {}

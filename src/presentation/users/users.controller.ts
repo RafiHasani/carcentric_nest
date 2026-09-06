@@ -1,3 +1,4 @@
+import { UploadUrlsDto } from '../storage-bucket/dtos/upload_url_dto';
 import { UpdateUserDto } from './dtos/update_user_dto';
 import { UsersService } from './users.service';
 import {
@@ -25,5 +26,11 @@ export class UsersController {
     const userID = req.user.sub;
     const user = this.usersService.updateUserProfile(userID, dto);
     return user;
+  }
+
+  @Get('uploadprofile')
+  async uploadProfile(@Body() dto: UploadUrlsDto) {
+    const response = await this.usersService.uploadProfileImage(dto);
+    return { response };
   }
 }

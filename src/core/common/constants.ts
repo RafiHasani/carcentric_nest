@@ -8,4 +8,8 @@ export class Constants {
   static readonly PAGE_LIMIT = 12;
   static readonly ASC_SORT: SortOrder = 'asc';
   static readonly DESC_SORT: SortOrder = 'desc';
+
+  static usersBucket = 'users';
+  static carsBucket = 'cars';
+  static documentsBucket = 'documents';
 }

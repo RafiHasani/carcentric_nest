@@ -7,6 +7,7 @@ import {
 import { Injectable } from '@nestjs/common';
 import { storageBucket } from 'src/core/config/storage_client_configuration';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import UploadFileResponseModel from 'src/domain/models/upload_file_response.model';
 
 @Injectable()
 export class StorageBucketService {
@@ -32,16 +33,30 @@ export class StorageBucketService {
     }
   }
 
-  async getPresignedUrl(bucket: string, key: string, expiresIn: number = 3600) {
-    const command = new GetObjectCommand({
-      Bucket: bucket,
-      Key: key,
-    });
-    const url = await getSignedUrl(this.bucket, command, { expiresIn: 900 });
-    return {
-      uploadUrl: url,
-      fileKey: key,
-    };
+  async getPresignedUrl(
+    bucket: string,
+    files: { fileName: string; contentType: string }[],
+    expiresIn: number = 3600,
+  ) {
+    const urls = await Promise.all(
+      files.map(async (file) => {
+        const key = `${Date.now()}-${file.fileName}`;
+
+        const command = new PutObjectCommand({
+          Bucket: bucket,
+          Key: key,
+          ContentType: file.contentType,
+        });
+
+        const uploadUrl = await getSignedUrl(this.bucket, command, {
+          expiresIn,
+        });
+
+        return new UploadFileResponseModel(file.fileName, key, uploadUrl);
+      }),
+    );
+
+    return urls;
   }
 
   // Delete a file

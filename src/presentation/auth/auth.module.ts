@@ -6,6 +6,7 @@ import { UsersService } from '../users/users.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserEntity } from 'src/domain/entities/user.entity';
 import { ConfigService } from '@nestjs/config';
+import { StorageBucketService } from '../storage-bucket/storage-bucket.service';
 
 @Module({
   imports: [
@@ -19,7 +20,7 @@ import { ConfigService } from '@nestjs/config';
       }),
     }),
   ],
-  providers: [AuthService, UsersService],
+  providers: [AuthService, UsersService, StorageBucketService],
   controllers: [AuthController],
 })
 export class AuthModule {}
