@@ -8,9 +8,9 @@ export class SignInDto {
 
   @IsNotEmpty()
   @IsString()
-  @Matches(Constants.PASSWORD_REGEX, {
-    message:
-      'Password must be 8-25 characters long and include at least one uppercase, lowercase, number, and special character',
-  })
+  // @Matches(Constants.PASSWORD_REGEX, {
+  //   message:
+  //     'Password must be 8-25 characters long and include at least one uppercase, lowercase, number, and special character',
+  // })
   password: string;
 }

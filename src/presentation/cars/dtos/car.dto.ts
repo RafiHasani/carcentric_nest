@@ -4,14 +4,12 @@ import {
   IsNumber,
   IsOptional,
   IsArray,
-  IsNotEmpty,
   IsBoolean,
   Length,
   Max,
   Min,
   IsObject,
 } from 'class-validator';
-import type { Cordinate } from 'src/core/common/types/address.type';
 
 export class CreateCarDto {
   @IsString()
