@@ -1,3 +1,4 @@
+import { OperationFailedException } from './../../core/common/exceptions/exceptions';
 import UploadFileResponseModel from './../../domain/models/upload_file_response.model';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserEntity } from 'src/domain/entities/user.entity';
@@ -6,7 +7,6 @@ import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { UserNotFoundException } from 'src/core/common/exceptions/exceptions';
 import { UpdateUserDto } from './dtos/update_user_dto';
 import { UserModel } from 'src/domain/models/user.model';
-import { UploadUrlsDto } from '../storage-bucket/dtos/upload_url_dto';
 import { StorageBucketService } from '../storage-bucket/storage-bucket.service';
 import { Constants } from 'src/core/common/constants';
 
@@ -35,14 +35,49 @@ export class UsersService {
   }
 
   async uploadProfileImage(
-    dto: UploadUrlsDto,
-  ): Promise<UploadFileResponseModel | undefined> {
-    const uploadResponse = await this.storageService.getPresignedUrl(
-      Constants.usersBucket,
-      dto.files,
-    );
+    userId: string,
+    file: Express.Multer.File,
+  ): Promise<UserModel | undefined> {
+    try {
+      const subFolder = 'profiles/';
+      const targetFileKey = `${subFolder}${file.originalname}`;
 
-    return uploadResponse.at[0];
+      const uploadResponse = await this.storageService.uploadFile(
+        Constants.usersProfileBucket,
+        targetFileKey,
+        file.buffer,
+        file.mimetype,
+      );
+
+      if (uploadResponse.$metadata.httpStatusCode != 200) {
+        throw new OperationFailedException(
+          'somthing went wrong during file upload on storage',
+        );
+      }
+
+      const imageUrl = await this.storageService.getPresignedUrlByKey({
+        bucket: Constants.usersProfileBucket,
+        fileKey: targetFileKey,
+        expiresIn: 604800,
+      });
+
+      var user = await this.userRepo.findOneBy({ id: userId });
+
+      if (!user) {
+        throw new UserNotFoundException(userId);
+      }
+
+      // user.avatar = `${Constants.usersProfileBucket}/${subFolder}${file.originalname}`;
+      user.avatar = imageUrl;
+
+      await this.userRepo.save(user);
+
+      return UserModel.fromEntity(user);
+    } catch (error) {
+      if (error instanceof OperationFailedException) throw error;
+
+      throw new OperationFailedException('Error fetching user entity');
+    }
   }
 
   async updateUserProfile(

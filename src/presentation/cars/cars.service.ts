@@ -18,6 +18,8 @@ import { CarModel } from '@domain/models/car.model';
 import { Constants } from 'src/core/common/constants';
 import { PaginatedResponseModel } from 'src/domain/models/pagination.model';
 import { StorageBucketService } from '../storage-bucket/storage-bucket.service';
+import { UploadFilesDto } from '../storage-bucket/dtos/upload_file_dto';
+import UploadFileResponseModel from 'src/domain/models/upload_file_response.model';
 
 @Injectable()
 export class CarsService {
@@ -225,5 +227,39 @@ export class CarsService {
     );
 
     return new PaginatedResponseModel(cars, total, page, limit);
+  }
+
+  async uploadCarImages(
+    dto: UploadFilesDto,
+  ): Promise<UploadFileResponseModel[] | undefined> {
+    const uploadPromises = dto.files.map(async (file) => {
+      try {
+        const uploadResponse = await this.storageBucketService.uploadFile(
+          Constants.usersProfileBucket,
+          file.fileName,
+          file.file.buffer,
+        );
+
+        let upload = new UploadFileResponseModel({
+          fileName: file.fileName,
+          fileKey: file.fileName,
+          uploadUrl: file.fileName,
+          data: uploadResponse,
+          status: 'success',
+        });
+
+        return upload;
+      } catch (error) {
+        return new UploadFileResponseModel({
+          fileName: file.fileName,
+          status: 'fail',
+          error: error instanceof Error ? error.message : 'Unknown error',
+        });
+      }
+    });
+
+    const results = await Promise.all(uploadPromises);
+
+    return results;
   }
 }

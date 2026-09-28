@@ -57,7 +57,7 @@ services:
       MINIO_ENDPOINT: minio
       MINIO_PORT: 9000
       MINIO_ACCESS_KEY: admin
-      MINIO_SECRET_KEY: admin123456789
+      MINIO_SECRET_KEY: admin123456
 
 volumes:
   pgdata:

@@ -85,6 +85,16 @@ export class UnauthorizedRequestException extends BaseHttpException {
   }
 }
 
+export class OperationFailedException extends BaseHttpException {
+  constructor(customMessage?: string) {
+    super(
+      customMessage ?? 'Operation Processing Failed',
+      HttpStatus.BAD_REQUEST,
+      'OperationFailed',
+    );
+  }
+}
+
 /**
  * 403 Forbidden
  */

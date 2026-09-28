@@ -1,4 +1,5 @@
-import { UploadUrlsDto } from '../storage-bucket/dtos/upload_url_dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { UploadFilesDto } from '../storage-bucket/dtos/upload_file_dto';
 import { UpdateUserDto } from './dtos/update_user_dto';
 import { UsersService } from './users.service';
 import {
@@ -6,8 +7,11 @@ import {
   Controller,
   Get,
   Patch,
+  Post,
   Request,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 
 @Controller('users')
@@ -21,16 +25,22 @@ export class UsersController {
     return user;
   }
 
+  @Post('uploadprofile')
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadProfile(
+    @Request() req,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    const userID = req.user.id;
+    console.log(userID);
+    const response = await this.usersService.uploadProfileImage(userID, file);
+    return response;
+  }
+
   @Patch('profile')
   updateProfile(@Request() req, @Body() dto: UpdateUserDto) {
     const userID = req.user.sub;
     const user = this.usersService.updateUserProfile(userID, dto);
     return user;
-  }
-
-  @Get('uploadprofile')
-  async uploadProfile(@Body() dto: UploadUrlsDto) {
-    const response = await this.usersService.uploadProfileImage(dto);
-    return { response };
   }
 }

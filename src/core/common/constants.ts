@@ -9,7 +9,7 @@ export class Constants {
   static readonly ASC_SORT: SortOrder = 'asc';
   static readonly DESC_SORT: SortOrder = 'desc';
 
-  static usersBucket = 'users';
+  static usersProfileBucket = 'users';
   static carsBucket = 'cars';
-  static documentsBucket = 'documents';
+  static usersDocumentBucket = 'users.documents';
 }
