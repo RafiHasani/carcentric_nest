@@ -37,28 +37,36 @@ export class StorageBucketService {
 
   async getPresignedUrlUpload(
     bucket: string,
+    id: string,
     files: { fileName: string; contentType: string }[],
     expiresIn: number = 3600,
-  ) {
+  ): Promise<UploadFileResponseModel[]> {
     const urls = await Promise.all(
       files.map(async (file) => {
-        const key = `${Date.now()}-${file.fileName}`;
+        try {
+          const key = `${id}-${file.fileName}`;
+          const command = new PutObjectCommand({
+            Bucket: bucket,
+            Key: key,
+          });
 
-        const command = new PutObjectCommand({
-          Bucket: bucket,
-          Key: key,
-        });
+          const uploadUrl = await getSignedUrl(this.bucket, command, {
+            expiresIn,
+          });
 
-        const uploadUrl = await getSignedUrl(this.bucket, command, {
-          expiresIn,
-        });
-
-        return new UploadFileResponseModel({
-          fileName: file.fileName,
-          fileKey: file.fileName,
-          uploadUrl: uploadUrl,
-          status: 'success',
-        });
+          return new UploadFileResponseModel({
+            fileName: file.fileName,
+            fileKey: file.fileName,
+            uploadUrl: uploadUrl,
+            status: 'success',
+          });
+        } catch (error) {
+          return new UploadFileResponseModel({
+            fileName: file.fileName,
+            fileKey: file.fileName,
+            status: 'filed',
+          });
+        }
       }),
     );
 
@@ -79,7 +87,6 @@ export class StorageBucketService {
       Key: fileKey,
     });
 
-    // Note: The first argument must be your S3Client instance (e.g., this.s3Client), not the bucket name string!
     const url = await getSignedUrl(this.bucket, command, {
       expiresIn: expiresIn,
     });

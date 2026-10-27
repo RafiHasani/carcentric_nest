@@ -25,8 +25,17 @@ export class UsersController {
     return user;
   }
 
+  @Patch('profile')
+  updateProfile(@Request() req, @Body() dto: UpdateUserDto) {
+    const userID = req.user.id;
+    const user = this.usersService.updateUserProfile(userID, dto);
+    return user;
+  }
+
   @Post('uploadprofile')
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { files: 1, fileSize: 1048576 } }),
+  )
   async uploadProfile(
     @Request() req,
     @UploadedFile() file: Express.Multer.File,
@@ -35,12 +44,5 @@ export class UsersController {
     console.log(userID);
     const response = await this.usersService.uploadProfileImage(userID, file);
     return response;
-  }
-
-  @Patch('profile')
-  updateProfile(@Request() req, @Body() dto: UpdateUserDto) {
-    const userID = req.user.sub;
-    const user = this.usersService.updateUserProfile(userID, dto);
-    return user;
   }
 }

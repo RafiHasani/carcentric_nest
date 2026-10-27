@@ -15,6 +15,7 @@ import { UpdateCarDto } from './dtos/car.update.dto';
 import { FilterCarDto } from './dtos/car.filter.dto';
 import { Public } from 'src/core/decorators/public.decorator';
 import { PaginationDto } from './dtos/car.pagination.dto';
+import { UploadFilesDto } from '../storage-bucket/dtos/upload_file_dto';
 
 @Controller('cars')
 export class CarsController {
@@ -26,6 +27,14 @@ export class CarsController {
     const id = user.id;
 
     return this.carsService.create(id, dto);
+  }
+
+  @Post('getuploadurl')
+  getImageUrl(@Request() req, @Body() dto: UploadFilesDto) {
+    const user = req.user;
+    const id = user.id;
+
+    return this.carsService.uploadCarImages(id, dto);
   }
 
   @Public()

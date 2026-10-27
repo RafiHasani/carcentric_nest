@@ -230,36 +230,16 @@ export class CarsService {
   }
 
   async uploadCarImages(
+    id: string,
     dto: UploadFilesDto,
   ): Promise<UploadFileResponseModel[] | undefined> {
-    const uploadPromises = dto.files.map(async (file) => {
-      try {
-        const uploadResponse = await this.storageBucketService.uploadFile(
-          Constants.usersProfileBucket,
-          file.fileName,
-          file.file.buffer,
-        );
+    const uploadResponse =
+      await this.storageBucketService.getPresignedUrlUpload(
+        Constants.usersProfileBucket,
+        id,
+        dto.files,
+      );
 
-        let upload = new UploadFileResponseModel({
-          fileName: file.fileName,
-          fileKey: file.fileName,
-          uploadUrl: file.fileName,
-          data: uploadResponse,
-          status: 'success',
-        });
-
-        return upload;
-      } catch (error) {
-        return new UploadFileResponseModel({
-          fileName: file.fileName,
-          status: 'fail',
-          error: error instanceof Error ? error.message : 'Unknown error',
-        });
-      }
-    });
-
-    const results = await Promise.all(uploadPromises);
-
-    return results;
+    return uploadResponse;
   }
 }

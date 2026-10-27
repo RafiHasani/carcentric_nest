@@ -1,15 +1,7 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { SignUpDto } from '../../auth/dtos/signup_dto';
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 export class UpdateUserDto {
-  @IsOptional()
   @IsString()
-  @MaxLength(50)
-  name?: string;
-
-  @IsOptional()
-  @IsString()
-  avatar?: string;
+  name: string;
 
   @IsOptional()
   address?: {
