@@ -34,7 +34,7 @@ export class CarsController {
     const user = req.user;
     const id = user.id;
 
-    return this.carsService.uploadCarImages(id, dto);
+    return this.carsService.getCarUploadUrlImages(id, dto);
   }
 
   @Public()

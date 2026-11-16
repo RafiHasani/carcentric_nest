@@ -229,7 +229,7 @@ export class CarsService {
     return new PaginatedResponseModel(cars, total, page, limit);
   }
 
-  async uploadCarImages(
+  async getCarUploadUrlImages(
     id: string,
     dto: UploadFilesDto,
   ): Promise<UploadFileResponseModel[] | undefined> {
