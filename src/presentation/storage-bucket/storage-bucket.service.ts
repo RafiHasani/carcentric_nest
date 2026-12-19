@@ -37,17 +37,16 @@ export class StorageBucketService {
 
   async getPresignedUrlUpload(
     bucket: string,
-    id: string,
-    files: { fileName: string; contentType: string }[],
+    files: { fileName: string; contentType: string; fileKey: string }[],
     expiresIn: number = 3600,
   ): Promise<UploadFileResponseModel[]> {
     const urls = await Promise.all(
       files.map(async (file) => {
         try {
-          const key = `${id}-${file.fileName}`;
+          console.log(file.fileKey);
           const command = new PutObjectCommand({
             Bucket: bucket,
-            Key: key,
+            Key: file.fileKey,
           });
 
           const uploadUrl = await getSignedUrl(this.bucket, command, {
@@ -56,7 +55,7 @@ export class StorageBucketService {
 
           return new UploadFileResponseModel({
             fileName: file.fileName,
-            fileKey: file.fileName,
+            fileKey: file.fileKey,
             uploadUrl: uploadUrl,
             status: 'success',
           });

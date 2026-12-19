@@ -31,6 +31,7 @@ export class CarsController {
 
   @Post('getuploadurl')
   getImageUrl(@Request() req, @Body() dto: UploadFilesDto) {
+    console.log(req);
     const user = req.user;
     const id = user.id;
 

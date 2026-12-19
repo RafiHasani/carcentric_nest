@@ -5,5 +5,6 @@ export class UploadFilesDto {
   files: {
     fileName: string;
     contentType: string;
+    fileKey: string;
   }[];
 }

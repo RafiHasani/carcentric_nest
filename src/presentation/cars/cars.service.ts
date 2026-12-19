@@ -236,7 +236,6 @@ export class CarsService {
     const uploadResponse =
       await this.storageBucketService.getPresignedUrlUpload(
         Constants.carsBucket,
-        id,
         dto.files,
       );
 
