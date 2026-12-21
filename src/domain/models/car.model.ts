@@ -1,15 +1,20 @@
 import { Address } from 'src/core/common/types/address.type';
 import { CarEntity } from '../entities/car.entity';
+import { CarType } from 'src/core/common/enums/cartype.enum';
 
 export class CarModel {
   id: string;
+  title: string;
   brand: string;
   model: string;
+  year: number;
   pricePerDay: number;
-  isAvailable: boolean;
+  type: CarType;
   address?: Address;
-  image?: string[];
+  isAvailable: boolean;
+  images: string[];
   ownerId: string;
+  slug: string;
   createdAt: Date;
 
   constructor(partial: Partial<CarModel>) {
@@ -19,18 +24,22 @@ export class CarModel {
   static fromEntity(car: CarEntity): CarModel {
     return new CarModel({
       id: car.id,
+      title: car.title,
       brand: car.brand,
       model: car.model,
+      year: car.year,
       pricePerDay: Number(car.pricePerDay),
+      type: car.type,
       address: car.address,
       isAvailable: car.isAvailable,
-      image: car.images,
-      ownerId: car.owner?.id,
+      images: car.images,
+      ownerId: car.owner?.id ?? car.ownerId,
+      slug: car.slug,
       createdAt: car.createdAt,
     });
   }
 
   static fromEntities(cars: CarEntity[]): CarModel[] {
-    return cars.map(this.fromEntity);
+    return cars.map((car) => CarModel.fromEntity(car));
   }
 }

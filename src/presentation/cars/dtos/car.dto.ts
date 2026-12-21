@@ -9,7 +9,9 @@ import {
   Max,
   Min,
   IsObject,
+  IsEnum,
 } from 'class-validator';
+import { CarType } from 'src/core/common/enums/cartype.enum';
 
 export class CreateCarDto {
   @IsString()
@@ -23,6 +25,9 @@ export class CreateCarDto {
   @IsString()
   @Length(1, 50)
   model: string;
+
+  @IsEnum(CarType)
+  carType: CarType;
 
   @IsNumber()
   @Min(1980)
