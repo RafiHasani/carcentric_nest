@@ -21,7 +21,7 @@ import { UploadFilesDto } from '../storage-bucket/dtos/upload_file_dto';
 export class CarsController {
   constructor(private readonly carsService: CarsService) {}
 
-  @Post()
+  @Post('add')
   create(@Request() req, @Body() dto: CreateCarDto) {
     const user = req.user;
     const id = user.id;
@@ -82,7 +82,7 @@ export class CarsController {
 
   @Patch(':id')
   update(@Param('id') id: string, @Request() req, @Body() dto: UpdateCarDto) {
-    return this.carsService.update(id, req.user.sub, dto);
+    return this.carsService.update(id, req.user.id, dto);
   }
 
   @Delete(':id')

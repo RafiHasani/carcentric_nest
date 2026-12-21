@@ -44,19 +44,38 @@ export class StorageBucketService {
       files.map(async (file) => {
         try {
           console.log(file.fileKey);
-          const command = new PutObjectCommand({
+
+          const getUploadUrlCommand = new PutObjectCommand({
             Bucket: bucket,
             Key: file.fileKey,
           });
 
-          const uploadUrl = await getSignedUrl(this.bucket, command, {
-            expiresIn,
+          const uploadUrl = await getSignedUrl(
+            this.bucket,
+            getUploadUrlCommand,
+            {
+              expiresIn,
+            },
+          );
+
+          const getDownloadUrlCommand = new GetObjectCommand({
+            Bucket: bucket,
+            Key: file.fileKey,
           });
+
+          const downloadUrl = await getSignedUrl(
+            this.bucket,
+            getDownloadUrlCommand,
+            {
+              expiresIn: expiresIn,
+            },
+          );
 
           return new UploadFileResponseModel({
             fileName: file.fileName,
             fileKey: file.fileKey,
             uploadUrl: uploadUrl,
+            downloadUrl: downloadUrl,
             status: 'success',
           });
         } catch (error) {
